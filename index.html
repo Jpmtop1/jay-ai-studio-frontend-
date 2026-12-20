@@ -1,307 +1,270 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jay AI</title>
+  <title>Jay AI Studio V3</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #111827;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --user-bg: #2563eb;
-      --border: #334155;
+      --bg: #0f1117;
+      --card: #181c26;
+      --card-2: #202634;
+      --text: #f3f5fa;
+      --muted: #a6b0c3;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --border: #2c3448;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --card-2: #eef2f9;
+      --text: #121826;
+      --muted: #526077;
+      --accent: #5b3df5;
+      --accent-2: #0891b2;
+      --border: #d5dce8;
     }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.5; }
+    .container { max-width: 760px; margin: 0 auto; }
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 20px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.15rem;
-      font-weight: 700;
+    .brand h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 0.72rem; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; padding: 2px 8px; border-radius: 99px; }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    .pill-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 10px; font-size: 0.82rem; cursor: pointer;
     }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
+    .pill-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .wallet {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;
     }
-
-    .actions button {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.85rem;
+    .wallet small { color: var(--muted); display: block; font-size: 0.78rem; }
+    .demo-tag { font-size: 0.75rem; background: rgba(245, 158, 11, 0.16); color: #fbbf24; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .mode-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      cursor: pointer; text-align: left; color: var(--text); transition: 0.15s;
     }
-
-    .actions button:hover {
-      border-color: var(--accent);
+    .mode-card.active { border-color: var(--accent); background: linear-gradient(180deg, rgba(124,92,255,0.18), var(--card)); }
+    .mode-card .title { font-weight: 600; font-size: 0.9rem; margin-bottom: 2px; }
+    .mode-card .sub { font-size: 0.75rem; color: var(--muted); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .panel h2 { font-size: 1.05rem; margin-bottom: 12px; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 10px 0 6px; }
+    textarea, select {
+      width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.92rem;
     }
-
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
+    textarea { min-height: 92px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+    .duration-info { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--accent-2); margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn-primary {
+      flex: 1; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff;
+      border: none; padding: 11px 16px; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 0.95rem;
     }
-
-    .msg {
-      max-width: 80%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-wrap: break-word;
+    .btn-secondary {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 11px 14px; border-radius: 12px; cursor: pointer; font-size: 0.88rem;
     }
-
-    .msg.ai {
-      align-self: flex-start;
-      background: var(--card);
-      border: 1px solid var(--border);
+    .output-box {
+      background: var(--card-2); border: 1px dashed var(--border); border-radius: 12px;
+      padding: 12px; white-space: pre-wrap; font-size: 0.86rem; min-height: 110px; margin-top: 10px;
     }
-
-    .msg.user {
-      align-self: flex-end;
-      background: var(--user-bg);
-    }
-
-    .meta {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto 10px;
-      padding: 0 20px;
-    }
-
-    .chip {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .chip:hover {
-      border-color: var(--accent);
-    }
-
-    form {
-      display: flex;
-      gap: 10px;
-      padding: 14px 20px;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-    }
-
-    form .wrap {
-      display: flex;
-      gap: 10px;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    textarea {
-      flex: 1;
-      resize: none;
-      min-height: 46px;
-      max-height: 140px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    textarea:focus {
-      border-color: var(--accent);
-    }
-
-    button.send {
-      background: var(--accent);
-      color: #082f49;
-      font-weight: 700;
-      border: none;
-      border-radius: 10px;
-      padding: 0 20px;
-      cursor: pointer;
-    }
+    footer { text-align: center; font-size: 0.76rem; color: var(--muted); padding: 12px 0 6px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="dot"></span>
-      <span>Jay AI</span>
-    </div>
-    <div class="actions">
-      <button id="clearBtn" type="button">Clear Chat</button>
-    </div>
-  </header>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Jay AI Studio <span class="badge">V3</span></h1>
+        <p id="subtitle">Create • Imagine • Share — अधिकतम 30 मिनट वीडियो सपोर्ट</p>
+      </div>
+      <div class="controls">
+        <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">🎨 रंग</button>
+        <button class="pill-btn active" id="langHi" onclick="setLang('hi')">हिंदी</button>
+        <button class="pill-btn" id="langEn" onclick="setLang('en')">English</button>
+      </div>
+    </header>
 
-  <main id="chat"></main>
+    <div class="wallet">
+      <div>
+        <strong id="walletTitle">Credit Wallet</strong>
+        <small id="walletDesc">अभी डेमो मोड — असली क्रेडिट सर्वर से जुड़ने के बाद ही मिलेंगे।</small>
+      </div>
+      <span class="demo-tag">Demo Mode</span>
+    </div>
 
-  <div class="chips">
-    <button class="chip" type="button" data-prompt="HTML boilerplate banao">HTML boilerplate</button>
-    <button class="chip" type="button" data-prompt="GitHub Pages par site kaise deploy karein?">GitHub Pages</button>
-    <button class="chip" type="button" data-prompt="Jay AI me API kaise jodein?">API setup</button>
+    <div class="grid" id="modeGrid">
+      <button class="mode-card active" data-mode="text"><div class="title">🎬 Text to Video</div><div class="sub">टेक्स्ट से वीडियो प्रॉम्प्ट</div></button>
+      <button class="mode-card" data-mode="image"><div class="title">🖼️ Image to Video</div><div class="sub">फोटो से वीडियो प्रॉम्प्ट</div></button>
+      <button class="mode-card" data-mode="dance"><div class="title">💃 Photo Dance</div><div class="sub">फोटो से डांस वीडियो</div></button>
+      <button class="mode-card" data-mode="story"><div class="title">📖 Story Maker</div><div class="sub">कहानी और सीन ब्रेकडाउन</div></button>
+      <button class="mode-card" data-mode="shorts"><div class="title">📱 Shorts Planner</div><div class="sub">Reels / Shorts स्क्रिप्ट</div></button>
+      <button class="mode-card" data-mode="long"><div class="title">🎞️ Long Video Studio</div><div class="sub">मैक्सिमम 30 मिनट तक</div></button>
+    </div>
+
+    <div class="panel">
+      <h2 id="panelTitle">🎬 Text to Video Prompt</h2>
+      <label for="idea" id="ideaLabel">वीडियो का विचार / Video idea</label>
+      <textarea id="idea" placeholder="उदाहरण: सुबह के सूरज में पहाड़ों के बीच एक शांत गाँव..."></textarea>
+
+      <div class="row">
+        <div>
+          <label for="duration" id="durLabel">अवधि (अधिकतम 30 मिनट)</label>
+          <select id="duration" onchange="updateDurationHint()">
+            <option value="10">10 सेकंड</option>
+            <option value="20">20 सेकंड</option>
+            <option value="30">30 सेकंड</option>
+            <option value="60">60 सेकंड</option>
+            <option value="300">5 मिनट</option>
+            <option value="900">15 मिनट</option>
+            <option value="1800" selected>30 मिनट (Maximum Limit)</option>
+          </select>
+          <div class="duration-info" id="durationHint">1800 सेकंड • ~6 अध्याय</div>
+        </div>
+        <div>
+          <label for="format" id="fmtLabel">फॉर्मेट</label>
+          <select id="format">
+            <option value="9:16 Vertical">9:16 Vertical</option>
+            <option value="16:9 Horizontal" selected>16:9 Horizontal</option>
+            <option value="1:1 Square">1:1 Square</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="style" id="styleLabel">वीडियो स्टाइल</label>
+      <select id="style">
+        <option value="Cinematic realistic">Cinematic realistic</option>
+        <option value="3D animated family film">3D animated family film</option>
+        <option value="Fantasy / magical">Fantasy / magical</option>
+        <option value="Documentary style">Documentary style</option>
+        <option value="Devotional / inspirational">Devotional / inspirational</option>
+        <option value="Music video">Music video</option>
+      </select>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="generatePrompt()" id="genBtn">प्रॉम्प्ट तैयार करें</button>
+        <button class="btn-secondary" onclick="resetForm()" id="resetBtn">रीसेट</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 id="outTitle">तैयार प्रॉम्प्ट</h2>
+      <div class="output-box" id="output">आपका तैयार प्रॉम्प्ट यहां दिखाई देगा।</div>
+      <div class="actions">
+        <button class="btn-secondary" onclick="copyOutput()" id="copyBtn">📋 कॉपी करें</button>
+      </div>
+    </div>
+
+    <footer>Jay AI Studio V3 • Max 30-Minute Video Planner • ₹500 Budget Safe Mode</footer>
   </div>
 
-  <form id="chatForm">
-    <div class="wrap">
-      <textarea id="promptInput" placeholder="Jay AI se kuch bhi puchein..." rows="1"></textarea>
-      <button class="send" type="submit">Send</button>
-    </div>
-  </form>
-
   <script>
-    const STORAGE_KEY = "jay_ai_history_v1";
-    const chatEl = document.getElementById("chat");
-    const formEl = document.getElementById("chatForm");
-    const inputEl = document.getElementById("promptInput");
-    const clearBtn = document.getElementById("clearBtn");
+    const API_BASE = ""; // बाद में Render URL डालें, जैसे "https://jay-ai-studio-backend.onrender.com"
+    const USER_ID = "user_demo";
+    let currentMode = "text";
+    let currentLang = "hi";
 
-    const defaultHistory = [
-      {
-        role: "ai",
-        text: "Namaste! Main Jay AI hoon. Aapka purana code recover karne ke liye GitHub commit history check karein, aur naye kaam ke liye yahan likhein.",
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      }
-    ];
+    const modeMeta = {
+      text:   { hi: "🎬 Text to Video Prompt", en: "🎬 Text to Video Prompt", prefix: "Text-to-Video" },
+      image:  { hi: "🖼️ Image to Video Prompt", en: "🖼️ Image to Video Prompt", prefix: "Image-to-Video" },
+      dance:  { hi: "💃 Photo Dance Prompt", en: "💃 Photo Dance Prompt", prefix: "Photo-Dance" },
+      story:  { hi: "📖 Story Maker Prompt", en: "📖 Story Maker Prompt", prefix: "Story-Maker" },
+      shorts: { hi: "📱 Shorts Planner Prompt", en: "📱 Shorts Planner Prompt", prefix: "Shorts-Planner" },
+      long:   { hi: "🎞️ Long Video Studio (Max 30 min)", en: "🎞️ Long Video Studio (Max 30 min)", prefix: "Long-Video-Max-30m" }
+    };
 
-    let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultHistory;
-
-    function saveHistory() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-    }
-
-    function render() {
-      chatEl.innerHTML = "";
-      history.forEach((item) => {
-        const div = document.createElement("div");
-        div.className = `msg ${item.role}`;
-        div.innerHTML = `<div class="meta">${item.role === "user" ? "You" : "Jay AI"} • ${item.time}</div>${escapeHtml(item.text)}`;
-        chatEl.appendChild(div);
+    document.querySelectorAll(".mode-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-card").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        document.getElementById("panelTitle").textContent = modeMeta[currentMode][currentLang];
+        if (currentMode === "shorts") {
+          document.getElementById("duration").value = "30";
+          document.getElementById("format").value = "9:16 Vertical";
+        } else if (currentMode === "long") {
+          document.getElementById("duration").value = "1800";
+          document.getElementById("format").value = "16:9 Horizontal";
+        }
+        updateDurationHint();
       });
-      chatEl.scrollTop = chatEl.scrollHeight;
+    });
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "light" ? "dark" : "light");
     }
 
-    function escapeHtml(str) {
-      return str
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById("langHi").classList.toggle("active", lang === "hi");
+      document.getElementById("langEn").classList.toggle("active", lang === "en");
+      document.getElementById("panelTitle").textContent = modeMeta[currentMode][lang];
+      updateDurationHint();
     }
 
-    async function generateJayReply(prompt) {
-      // Yahan aap apna backend/API endpoint connect kar sakte hain.
-      // Frontend me direct secret API key mat rakhein.
-      const lower = prompt.toLowerCase();
-      if (lower.includes("boilerplate") || lower.includes("html")) {
-        return "<!DOCTYPE html><html><head><title>Jay AI</title></head><body><h1>Hello Jay AI</h1></body></html>";
-      }
-      if (lower.includes("github")) {
-        return "Settings → Pages → Branch (main) → Save karein. Kuch hi der me aapka index.html live ho jayega.";
-      }
-      if (lower.includes("api")) {
-        return "generateJayReply() ke andar apne backend route par POST fetch call lagayein jahan server-side API key stored ho.";
-      }
-      return `Jay AI received: "${prompt}". Live model responses ke liye is function ko apne backend API se jodein.`;
+    function updateDurationHint() {
+      const sec = Math.min(1800, Number(document.getElementById("duration").value));
+      const chapters = sec >= 1800 ? 6 : sec >= 900 ? 4 : sec >= 300 ? 3 : 1;
+      document.getElementById("durationHint").textContent = `${sec} सेकंड • ~${chapters} सीन/अध्याय`;
     }
 
-    async function sendPrompt(text) {
-      const clean = text.trim();
-      if (!clean) return;
+    async function generatePrompt() {
+      const idea = document.getElementById("idea").value.trim() || "A peaceful cinematic journey";
+      const sec = Math.min(1800, Number(document.getElementById("duration").value));
+      const fmt = document.getElementById("format").value;
+      const style = document.getElementById("style").value;
 
-      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      history.push({ role: "user", text: clean, time: now });
-      saveHistory();
-      render();
+      const output = `[JAY AI STUDIO V3 — ${modeMeta[currentMode].prefix}]
+Idea: ${idea}
+Format: ${fmt}
+Duration: ${sec}s (Max 30 min / 1800s)
+Style: ${style}
+Negative: watermark, blurry frames, distorted faces, flicker`;
 
-      inputEl.value = "";
-      inputEl.style.height = "auto";
+      document.getElementById("output").textContent = output;
 
-      const reply = await generateJayReply(clean);
-      history.push({
-        role: "ai",
-        text: reply,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      if (API_BASE) {
+        try {
+          const res = await fetch(`${API_BASE}/api/videos/create`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: USER_ID, mode: currentMode, prompt: output, durationSec: sec })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            document.getElementById("walletTitle").textContent = `Credit Wallet: ${data.remainingBalance} Credits`;
+            document.getElementById("output").textContent += `\n\n[Queue Saved] Job ID: ${data.job.id}`;
+          }
+        } catch {}
+      }
+    }
+
+    function copyOutput() {
+      navigator.clipboard.writeText(document.getElementById("output").textContent).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "✅ कॉपी हो गया!";
+        setTimeout(() => (btn.textContent = "📋 कॉपी करें"), 1500);
       });
-      saveHistory();
-      render();
     }
 
-    formEl.addEventListener("submit", (e) => {
-      e.preventDefault();
-      sendPrompt(inputEl.value);
-    });
+    function resetForm() {
+      document.getElementById("idea").value = "";
+      document.getElementById("output").textContent = "आपका तैयार प्रॉम्प्ट यहां दिखाई देगा।";
+    }
 
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendPrompt(inputEl.value);
-      }
-    });
-
-    document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => sendPrompt(chip.dataset.prompt));
-    });
-
-    clearBtn.addEventListener("click", () => {
-      history = [...defaultHistory];
-      saveHistory();
-      render();
-    });
-
-    render();
+    updateDurationHint();
   </script>
 </body>
 </html>
